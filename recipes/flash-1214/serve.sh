@@ -9,7 +9,7 @@ export FLEET="${FLEET:-$state/fleet.conf}"
 export DSGB10_HOME="$state/service"
 export DSGB10_BIN="$src/engine/build/server/dsgb10_rank"
 export DSGB10_FRONT_BIN="$src/frontend/target/release/dsfront"
-export DSGB10_ADDR=127.0.0.1 DSGB10_PORT="${PICO_PORT:-8210}"
+export DSGB10_ADDR="${DSGB10_ADDR:-127.0.0.1}" DSGB10_PORT="${PICO_PORT:-8210}"
 export DSGB10_KEY_FILE="$state/api-key"
 tokenizer="$state/tokenizer.json"
 head_hash=c1f8f9e87741da59ca911a5051447740c2a0d59c756d154e79fffa3fc40484bd
