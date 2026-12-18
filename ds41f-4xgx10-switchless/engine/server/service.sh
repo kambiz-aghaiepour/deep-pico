@@ -119,8 +119,10 @@ check() {
   [ "$(addrs | sort | uniq -d)" = "" ] || die "DSGB10_ADDR names an address twice"
   [[ $PORT =~ ^[0-9]+$ ]] || die "DSGB10_PORT '$PORT' is not a port"
   [ "$PORT" != 8888 ] || [ "${DSGB10_PROD:-}" = 1 ] || die "port 8888 is the production endpoint: DSGB10_PROD=1"
-  [ -r "$KEY" ] || die "no API key file $KEY"
-  [ $((8#$(stat -c %a "$KEY") & 8#077)) = 0 ] || die "$KEY can be read by others: chmod 600 it"
+  if [ -n "$KEY" ]; then
+    [ -r "$KEY" ] || die "no API key file $KEY"
+    [ $((8#$(stat -c %a "$KEY") & 8#077)) = 0 ] || die "$KEY can be read by others: chmod 600 it"
+  fi
   [[ $YIELD_IDLE_S =~ ^[0-9]+$ && $HOLD_S =~ ^[0-9]+$ ]] || die "DSGB10_YIELD_IDLE_S and DSGB10_HOLD_S are seconds"
   [[ $KEEP_GIB =~ ^[0-9]+(\.[0-9]+)?$ ]] || die "DSGB10_KEEP_GIB '$KEEP_GIB' is not GiB"
   if [ "$MOCK" = 1 ]; then  # a test instance must share nothing with the service
