@@ -11,6 +11,8 @@ export DSGB10_BIN="$src/engine/build/server/dsgb10_rank"
 export DSGB10_FRONT_BIN="$src/frontend/target/release/dsfront"
 export DSGB10_ADDR="${DSGB10_ADDR:-127.0.0.1}" DSGB10_PORT="${PICO_PORT:-8210}"
 export DSGB10_KEY_FILE="$state/api-key"
+# PICO_NO_AUTH=1: proxy in front owns auth; dsfront then serves unauthenticated.
+if [[ ${PICO_NO_AUTH:-0} == 1 ]]; then export DSGB10_KEY_FILE=""; fi
 tokenizer="$state/tokenizer.json"
 head_hash=c1f8f9e87741da59ca911a5051447740c2a0d59c756d154e79fffa3fc40484bd
 tokenizer_hash=c90dfa01249db1be4245780a052ede752e1361c612ac6d08e2bdada7d599476b
@@ -83,7 +85,7 @@ verify_file "$tokenizer_hash" "$tokenizer"
 if [[ "$1" == prepare ]]; then
     verify_file "$head_hash" "$here/confidence.bin"
     mkdir -p "$state/spill" "$state/bin"
-    if [[ ! -e "$DSGB10_KEY_FILE" ]]; then
+    if [[ ${PICO_NO_AUTH:-0} != 1 && ! -e "$DSGB10_KEY_FILE" ]]; then
         (set -C; python3 -c 'import secrets; print(secrets.token_hex(32))' > "$DSGB10_KEY_FILE")
     fi
     install -m 600 "$here/confidence.bin" "$state/confidence.bin"
@@ -99,8 +101,10 @@ if [[ "$1" == prepare ]]; then
             mv \"\$tmp\" confidence.bin" < "$here/confidence.bin"
     done
 fi
-[[ -s "$DSGB10_KEY_FILE" && -f "$DSGB10_KEY_FILE" ]] || fail 'Missing API key. Run serve.sh prepare'
-(( (8#$(stat -c %a "$DSGB10_KEY_FILE") & 8#077) == 0 )) || fail "Use chmod 600 on $DSGB10_KEY_FILE"
+if [[ ${PICO_NO_AUTH:-0} != 1 ]]; then
+    [[ -s "$DSGB10_KEY_FILE" && -f "$DSGB10_KEY_FILE" ]] || fail 'Missing API key. Run serve.sh prepare'
+    (( (8#$(stat -c %a "$DSGB10_KEY_FILE") & 8#077) == 0 )) || fail "Use chmod 600 on $DSGB10_KEY_FILE"
+fi
 verify_file "$head_hash" "$state/confidence.bin"
 if [[ "$1" == check || "$1" == prepare ]]; then
     echo 'Local binaries, fleet syntax, tokenizer, API key permissions and confidence file passed'
